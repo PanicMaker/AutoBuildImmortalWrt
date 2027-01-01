@@ -14,3 +14,12 @@ curl -fsSL "https://github.com/vernesong/OpenClash/releases/download/v0.48.002/$
 echo "f7ebbd43f9be15c5e6df26e5d0c03d50d0bb8f7fa4cc0d2c2bf048b08c0b155b  packages/$apk" | sha256sum -c -
 make image PROFILE=lunzn_fastrhino-r66s ROOTFS_PARTSIZE=2048 \
   PACKAGES="$(paste -sd ' ' /r66s/packages.txt)" FILES="$PWD/files"
+
+# Check target files independently of the build host's init script warnings.
+root=(build_dir/target-*/root-rockchip)
+test "${#root[@]}" = 1
+for file in www/luci-static/resources/view/argon-config.js usr/sbin/nft \
+  usr/share/openclash/log.sh usr/share/openclash/openclash_etag.sh \
+  lib/functions/network.sh sbin/uci; do
+  test -s "${root[0]}/$file" || { echo "Missing target file $file"; exit 1; }
+done

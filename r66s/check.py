@@ -33,6 +33,13 @@ def inspect(image, manifest):
         require(f.read(4)==b'hsqs', 'Not squashfs')
     packages = set(Path(__file__).with_name('packages.txt').read_text().split())
     installed = {line.split()[0] for line in manifest.read_text().splitlines() if line.strip()}
+    # Argon 3.x provides the settings UI inside the theme. Build checks the JS file.
+    if 'luci-theme-argon' in installed and 'luci-app-argon-config' not in installed:
+        version=next(line.split()[-1] for line in manifest.read_text().splitlines()
+                     if line.split()[:1]==['luci-theme-argon'])
+        if version.startswith('3.'):
+            installed.add('luci-app-argon-config')
+            print('Argon 3 integrated settings provider',version)
     require(not packages-installed, 'Missing packages '+str(sorted(packages-installed)))
     print('Image layout and package manifest OK')
 
