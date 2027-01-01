@@ -1,4 +1,4 @@
-name: R66S 25.12 路 2 GiB
+name: R66S 25.12 · 2 GiB
 on:
   workflow_dispatch:
     inputs:
