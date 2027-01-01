@@ -1,4 +1,4 @@
-name: R66S 25.12 · 2 GiB
+name: R66S 25.12 路 2 GiB
 on:
   workflow_dispatch:
     inputs:
@@ -40,12 +40,15 @@ jobs:
           manifest=(*lunzn_fastrhino-r66s*.manifest)
           test "${#manifest[@]}" = 1
           python "$GITHUB_WORKSPACE/r66s/check.py" "$img" "${manifest[0]}"
+          mkdir "$GITHUB_WORKSPACE/verified"
+          cp "$img" "${manifest[0]}" "$GITHUB_WORKSPACE/verified/"
+          cd "$GITHUB_WORKSPACE/verified"
           sha256sum "$img" "${manifest[0]}" > R66S.sha256
       - uses: actions/upload-artifact@v4
         with:
           name: R66S-${{ inputs.version }}-2G
           if-no-files-found: error
           path: |
-            out/targets/rockchip/armv8/*lunzn_fastrhino-r66s*squashfs*sysupgrade.img.gz
-            out/targets/rockchip/armv8/*lunzn_fastrhino-r66s*.manifest
-            out/targets/rockchip/armv8/R66S.sha256
+            verified/*lunzn_fastrhino-r66s*squashfs*sysupgrade.img.gz
+            verified/*lunzn_fastrhino-r66s*.manifest
+            verified/R66S.sha256
